@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Puggespill – Hinduismen</title>
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background-color: #fff8e1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      color: #4a148c;
+    }
+    .quiz-container {
+      background: #f3e5f5;
+      border-radius: 10px;
+      padding: 20px 30px;
+      max-width: 500px;
+      width: 100%;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      position: relative;
+    }
+    .question {
+      font-size: 1.2em;
+      margin-bottom: 15px;
+    }
+    .answers button {
+      display: block;
+      width: 100%;
+      margin: 5px 0;
+      padding: 10px;
+      border: none;
+      border-radius: 5px;
+      background-color: #d1c4e9;
+      cursor: pointer;
+      font-size: 1em;
+      transition: background-color 0.2s;
+    }
+    .answers button:hover {
+      background-color: #b39ddb;
+    }
+    .answers button.correct {
+      background-color: #81c784;
+      color: white;
+    }
+    .answers button.wrong {
+      background-color: #e57373;
+      color: white;
+    }
+    .next-btn {
+      margin-top: 15px;
+      background-color: #7e57c2;
+      color: white;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .next-btn:hover {
+      background-color: #5e35b1;
+    }
+    .timer {
+      position: absolute;
+      top: 10px;
+      right: 15px;
+      background: #7e57c2;
+      color: white;
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>Quiz: Begreper i hinduismen 🕉️</h1>
+  <div class="quiz-container">
+    <div class="timer" id="timer">⏳ 10s</div>
+    <div id="question-container" class="question"></div>
+    <div id="answer-buttons" class="answers"></div>
+    <button id="next-btn" class="next-btn" style="display:none;">Neste</button>
+  </div>
+
+  <script>
+    const questionsData = [
+      { question: "Hva betyr etikk?", answers: [
+        { text: "Læren om rett og galt", correct: true },
+        { text: "En hinduistisk gud", correct: false },
+        { text: "Et ritual", correct: false },
+        { text: "En hellig tekst", correct: false }
+      ]},
+      { question: "Hva er puja?", answers: [
+        { text: "En form for bønn eller tilbedelse", correct: true },
+        { text: "En hinduistisk prest", correct: false },
+        { text: "Et pilegrimssted", correct: false },
+        { text: "En hellig ku", correct: false }
+      ]},
+      { question: "Hva betyr guru i hinduismen?", answers: [
+        { text: "En religiøs lærer eller veileder", correct: true },
+        { text: "En guddom", correct: false },
+        { text: "En hellig skrift", correct: false },
+        { text: "Et tempel", correct: false }
+      ]},
+      { question: "Hva betyr asketisk?", answers: [
+        { text: "Å leve enkelt og avstå fra nytelser", correct: true },
+        { text: "Å ofre til gudene", correct: false },
+        { text: "Å søke rikdom", correct: false },
+        { text: "Å be i tempelet", correct: false }
+      ]},
+      { question: "Hvem er brahminer?", answers: [
+        { text: "Prester i hinduismen", correct: true },
+        { text: "Krigerkaste", correct: false },
+        { text: "Kjøpmenn", correct: false },
+        { text: "Bønder", correct: false }
+      ]},
+      { question: "Hva er en majoritetsreligion?", answers: [
+        { text: "Den religionen de fleste i et område tilhører", correct: true },
+        { text: "En ny religion", correct: false },
+        { text: "En religion med få tilhengere", correct: false },
+        { text: "En forbudt religion", correct: false }
+      ]},
+      { question: "Hva er en minoritetsreligion?", answers: [
+        { text: "En religion med få tilhengere i et område", correct: true },
+        { text: "Den største religionen i landet", correct: false },
+        { text: "En statsreligion", correct: false },
+        { text: "En utdødd religion", correct: false }
+      ]},
+      { question: "Hva betyr dharma?", answers: [
+        { text: "Læren om plikter, rettferdighet og orden", correct: true },
+        { text: "Sjelens vandring", correct: false },
+        { text: "Evig lykke", correct: false },
+        { text: "En guddom", correct: false }
+      ]},
+      { question: "Hva betyr samsara?", answers: [
+        { text: "Sjelens gjenfødelse", correct: true },
+        { text: "Hinduenes tempel", correct: false },
+        { text: "Et hellig dyr", correct: false },
+        { text: "Gudinnen for kjærlighet", correct: false }
+      ]},
+      { question: "Hva betyr karma?", answers: [
+        { text: "Konsekvensene av handlingene dine", correct: true },
+        { text: "En hellig tekst", correct: false },
+        { text: "Et tempelrituale", correct: false },
+        { text: "En type meditasjon", correct: false }
+      ]},
+      { question: "Hva er atman?", answers: [
+        { text: "Den evige sjelen i hvert menneske", correct: true },
+        { text: "Guddommen Brahman", correct: false },
+        { text: "En form for bønn", correct: false },
+        { text: "Et tempel", correct: false }
+      ]},
+      { question: "Hva er brahman?", answers: [
+        { text: "Den guddommelige verdenssjelen – alt livs kilde", correct: true },
+        { text: "En prest", correct: false },
+        { text: "En hellig ku", correct: false },
+        { text: "Et tempel", correct: false }
+      ]}
+    ];
+
+    const questionContainer = document.getElementById("question-container");
+    const answerButtons = document.getElementById("answer-buttons");
+    const nextButton = document.getElementById("next-btn");
+    const timerDisplay = document.getElementById("timer");
+
+    let questions = [];
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timeLeft = 10;
+    let timerInterval;
+
+    // Stokker en liste tilfeldig
+    function shuffleArray(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function startQuiz() {
+      currentQuestionIndex = 0;
+      score = 0;
+      nextButton.innerText = "Neste";
+      questions = shuffleArray([...questionsData]);
+      showQuestion();
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      timeLeft = 10;
+      timerDisplay.textContent = `⏳ ${timeLeft}s`;
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        timerDisplay.textContent = `⏳ ${timeLeft}s`;
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          handleTimeOut();
+        }
+      }, 1000);
+    }
+
+    function handleTimeOut() {
+      Array.from(answerButtons.children).forEach(button => {
+        button.disabled = true;
+        if (button.dataset.correct === "true") {
+          button.classList.add("correct");
+        }
+      });
+      nextButton.style.display = "block";
+    }
+
+    function showQuestion() {
+      resetState();
+      let currentQuestion = questions[currentQuestionIndex];
+      questionContainer.innerText = currentQuestion.question;
+      const shuffledAnswers = shuffleArray([...currentQuestion.answers]);
+
+      shuffledAnswers.forEach(answer => {
+        const button = document.createElement("button");
+        button.innerText = answer.text;
+        button.classList.add("btn");
+        if (answer.correct) button.dataset.correct = answer.correct;
+        button.addEventListener("click", selectAnswer);
+        answerButtons.appendChild(button);
+      });
+
+      startTimer();
+    }
+
+    function resetState() {
+      clearInterval(timerInterval);
+      nextButton.style.display = "none";
+      while (answerButtons.firstChild) {
+        answerButtons.removeChild(answerButtons.firstChild);
+      }
+    }
+
+    function selectAnswer(e) {
+      clearInterval(timerInterval);
+      const selectedButton = e.target;
+      const correct = selectedButton.dataset.correct === "true";
+      if (correct) {
+        selectedButton.classList.add("correct");
+        score++;
+      } else {
+        selectedButton.classList.add("wrong");
+      }
+
+      Array.from(answerButtons.children).forEach(button => {
+        button.disabled = true;
+        if (button.dataset.correct === "true") {
+          button.classList.add("correct");
+        }
+      });
+
+      nextButton.style.display = "block";
+    }
+
+    function showScore() {
+      resetState();
+      timerDisplay.textContent = "✅ Ferdig!";
+      questionContainer.innerText = `Du fikk ${score} av ${questions.length} riktige! 🌟`;
+      nextButton.innerText = "Spill igjen";
+      nextButton.style.display = "block";
+    }
+
+    function handleNextButton() {
+      currentQuestionIndex++;
+      if (currentQuestionIndex < questions.length) {
+        showQuestion();
+      } else {
+        showScore();
+      }
+    }
+
+    nextButton.addEventListener("click", () => {
+      if (currentQuestionIndex < questions.length) {
+        handleNextButton();
+      } else {
+        startQuiz();
+      }
+    });
+
+    startQuiz();
+  </script>
+</body>
+</html>
